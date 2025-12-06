@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Photo Manager{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 100px auto;">
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-2xl);">
+        <div style="text-align: center; margin-bottom: var(--spacing-2xl);">
+            <i class="fas fa-camera" style="font-size: 3rem; color: var(--primary);"></i>
+            <h1 style="margin-top: var(--spacing-md); font-size: 1.5rem;">Photo Manager</h1>
+            <p style="color: var(--text-secondary); font-size: 0.875rem;">Sign in to continue</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div style="margin-bottom: var(--spacing-md);">
+                <label for="username" class="filter-label">Username</label>
+                <input type="text" id="username" name="username" class="input" required autofocus>
+            </div>
+
+            <div style="margin-bottom: var(--spacing-md);">
+                <label for="password" class="filter-label">Password</label>
+                <input type="password" id="password" name="password" class="input" required>
+            </div>
+
+            <div style="margin-bottom: var(--spacing-lg);">
+                <label class="tag-checkbox">
+                    <input type="checkbox" name="remember">
+                    <span style="color: var(--text-secondary); font-size: 0.875rem;">Remember me</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign In
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

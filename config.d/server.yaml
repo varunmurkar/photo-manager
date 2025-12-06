@@ -1,0 +1,35 @@
+# Server Configuration
+
+server:
+  # Host - use 0.0.0.0 for network access, 127.0.0.1 for localhost only
+  host: 127.0.0.1
+  
+  # Port
+  port: 5000
+  
+  # Debug mode (disable in production)
+  debug: true
+  
+  # Threaded (enable for better concurrency)
+  threaded: true
+  
+  # Secret key for sessions (override with environment variable)
+  # Generate a random key: python -c "import secrets; print(secrets.token_hex(32))"
+  secret_key: null  # Set via environment variable
+  
+  # Session configuration
+  session:
+    permanent_session_lifetime: 86400  # 24 hours in seconds
+    session_cookie_secure: false  # Set to true with HTTPS
+    session_cookie_httponly: true
+    session_cookie_samesite: Lax
+  
+  # CORS (for future API use)
+  cors:
+    enabled: false
+    origins: []
+  
+  # Rate limiting (for future use)
+  rate_limit:
+    enabled: false
+    default_limits: ["200 per day", "50 per hour"]

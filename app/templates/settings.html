@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Photo Manager{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 class="gallery-title" style="margin-bottom: var(--spacing-xl);">Settings</h1>
+
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl);">
+        <h2 style="font-size: 1.25rem; margin-bottom: var(--spacing-lg);">Configuration</h2>
+
+        <div class="info-stats">
+            <div class="stat-item">
+                <span class="stat-label">Photos Directory</span>
+                <span>{{ photos_dir }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Database</span>
+                <span>{{ config.get('database.url') }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Thumbnail Sizes</span>
+                <span>{{ config.get('thumbnails.sizes')|join(', ') }}px</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Supported Formats</span>
+                <span>{{ config.get('scanning.formats')|length }} formats</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Authentication</span>
+                <span>{{ 'Enabled' if config.get('auth.enabled') else 'Disabled' }}</span>
+            </div>
+        </div>
+
+        <div
+            style="margin-top: var(--spacing-xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: var(--spacing-md);">Quick Actions</h3>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: var(--spacing-sm);"
+                onclick="fetch('/api/thumbnails/regenerate', {method: 'POST'}).then(() => alert('Thumbnail regeneration started!'))">
+                <i class="fas fa-images"></i> Regenerate All Thumbnails
+            </button>
+            <button class="btn btn-secondary" style="width: 100%;"
+                onclick="fetch('/api/thumbnails/cleanup', {method: 'POST'}).then(() => alert('Cleanup started!'))">
+                <i class="fas fa-trash"></i> Cleanup Orphaned Thumbnails
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

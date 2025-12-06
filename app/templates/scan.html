@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Photos - Photo Manager{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 class="gallery-title" style="margin-bottom: var(--spacing-xl);">Scan Photos</h1>
+
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); margin-bottom: var(--spacing-xl);">
+        <h2 style="font-size: 1.25rem; margin-bottom: var(--spacing-md);">Start New Scan</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+            Scan your photos directory to find new, modified, or deleted photos.
+        </p>
+
+        <button id="start-scan-btn" class="btn btn-primary btn-lg" style="width: 100%;">
+            <i class="fas fa-sync"></i>
+            Start Scan
+        </button>
+
+        <div id="scan-progress" style="display: none; margin-top: var(--spacing-lg);">
+            <div style="margin-bottom: var(--spacing-md);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm);">
+                    <span>Scanning...</span>
+                    <span id="scan-percentage">0%</span>
+                </div>
+                <div
+                    style="background: var(--bg-tertiary); height: 8px; border-radius: var(--radius-md); overflow: hidden;">
+                    <div id="scan-bar"
+                        style="background: var(--primary); height: 100%; width: 0%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+            <p id="scan-status" style="font-size: 0.875rem; color: var(--text-secondary);"></p>
+        </div>
+    </div>
+
+    {% if active_jobs %}
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); margin-bottom: var(--spacing-xl);">
+        <h2 style="font-size: 1.25rem; margin-bottom: var(--spacing-md);">Active Jobs</h2>
+        {% for job in active_jobs %}
+        <div
+            style="padding: var(--spacing-md); background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: var(--spacing-md);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm);">
+                <strong>{{ job.type.title() }}</strong>
+                <span>{{ job.progress }}%</span>
+            </div>
+            <div
+                style="background: var(--bg-secondary); height: 6px; border-radius: var(--radius-sm); overflow: hidden;">
+                <div style="background: var(--primary); height: 100%; width: {{ job.progress }}%;"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if recent_jobs %}
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl);">
+        <h2 style="font-size: 1.25rem; margin-bottom: var(--spacing-md);">Recent Jobs</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; font-size: 0.875rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <th style="padding: var(--spacing-sm); text-align: left;">Type</th>
+                        <th style="padding: var(--spacing-sm); text-align: left;">Status</th>
+                        <th style="padding: var(--spacing-sm); text-align: left;">Progress</th>
+                        <th style="padding: var(--spacing-sm); text-align: left;">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in recent_jobs %}
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <td style="padding: var(--spacing-sm);">{{ job.type.title() }}</td>
+                        <td style="padding: var(--spacing-sm);">
+                            <span
+                                style="padding: 0.125rem 0.5rem; background: {{ 'var(--success)' if job.status == 'completed' else 'var(--warning)' }}; border-radius: var(--radius-sm); font-size: 0.75rem;">
+                                {{ job.status }}
+                            </span>
+                        </td>
+                        <td style="padding: var(--spacing-sm);">{{ job.processed_items }}/{{ job.total_items }}</td>
+                        <td style="padding: var(--spacing-sm);">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('start-scan-btn').addEventListener('click', function () {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting...';
+
+        fetch('/api/scan', {
+            method: 'POST'
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('scan-progress').style.display = 'block';
+                showToast('Scan started successfully!', 'success');
+
+                // Poll for progress
+                const pollInterval = setInterval(() => {
+                    fetch('/api/jobs?status=running')
+                        .then(res => res.json())
+                        .then(jobsData => {
+                            if (jobsData.jobs && jobsData.jobs.length > 0) {
+                                const job = jobsData.jobs[0];
+                                document.getElementById('scan-percentage').textContent = job.progress + '%';
+                                document.getElementById('scan-bar').style.width = job.progress + '%';
+                                document.getElementById('scan-status').textContent = job.message || 'Processing...';
+
+                                if (job.status === 'completed') {
+                                    clearInterval(pollInterval);
+                                    showToast('Scan completed!', 'success');
+                                    setTimeout(() => location.reload(), 2000);
+                                }
+                            } else {
+                                clearInterval(pollInterval);
+                                location.reload();
+                            }
+                        });
+                }, 2000);
+            })
+            .catch(err => {
+                console.error('Error starting scan:', err);
+                showToast('Error starting scan', 'error');
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-sync"></i> Start Scan';
+            });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Photo Gallery - Photo Manager{% endblock %}
+
+{% block content %}
+<div class="gallery-container">
+    <!-- Sidebar Filters -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">
+                <i class="fas fa-filter"></i>
+                Filters
+            </h3>
+
+            <div class="filter-group">
+                <label class="filter-label">View Mode</label>
+                <div class="view-mode-toggle">
+                    <button class="view-btn {% if view_mode == 'grid' %}active{% endif %}" data-view="grid">
+                        <i class="fas fa-th"></i>
+                        <span>Grid</span>
+                    </button>
+                    <button class="view-btn {% if view_mode == 'list' %}active{% endif %}" data-view="list">
+                        <i class="fas fa-list"></i>
+                        <span>List</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Tags</label>
+                <div class="tag-filter-list" id="tag-filters">
+                    {% for tag in tags %}
+                    <label class="tag-checkbox">
+                        <input type="checkbox" name="tag" value="{{ tag.name }}">
+                        <span class="tag-badge" style="--tag-color: {{ tag.color }}">{{ tag.name }}</span>
+                        <span class="tag-count">{{ tag.photos.count() }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Date Range</label>
+                <input type="date" class="date-input" id="date-from" placeholder="From">
+                <input type="date" class="date-input" id="date-to" placeholder="To">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Format</label>
+                <select class="select-input" id="format-filter">
+                    <option value="">All Formats</option>
+                    <option value="JPEG">JPEG</option>
+                    <option value="PNG">PNG</option>
+                    <option value="GIF">GIF</option>
+                    <option value="WEBP">WebP</option>
+                    <option value="TIFF">TIFF</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" id="apply-filters">
+                <i class="fas fa-check"></i>
+                Apply Filters
+            </button>
+            <button class="btn btn-secondary" id="reset-filters">
+                <i class="fas fa-redo"></i>
+                Reset
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">
+                <i class="fas fa-info-circle"></i>
+                Library Info
+            </h3>
+            <div class="info-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Photos</span>
+                    <span class="stat-value">{{ total_photos }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Tags</span>
+                    <span class="stat-value">{{ tags|length }}</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Photo Grid/List -->
+    <div class="gallery-main">
+        <div class="gallery-header">
+            <h1 class="gallery-title">Photo Gallery</h1>
+
+            <div class="gallery-controls">
+                <div class="sort-controls">
+                    <label>Sort by:</label>
+                    <select class="select-input" id="sort-by">
+                        <option value="date_taken">Date Taken</option>
+                        <option value="date_added">Date Added</option>
+                        <option value="filename">Filename</option>
+                    </select>
+                    <button class="sort-order-btn" id="sort-order" data-order="desc">
+                        <i class="fas fa-sort-amount-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photo Grid -->
+        <div id="photo-grid" class="photo-grid {{ view_mode }}">
+            {% for photo in photos %}
+            <div class="photo-card" data-photo-id="{{ photo.id }}">
+                <a href="{{ url_for('main.photo_viewer', photo_id=photo.id) }}" class="photo-link">
+                    <div class="photo-thumbnail">
+                        <img src="{{ url_for('main.serve_thumbnail', photo_id=photo.id, size=250) }}"
+                            alt="{{ photo.filename }}" loading="lazy" class="photo-img">
+                        <div class="photo-overlay">
+                            <div class="photo-info">
+                                <p class="photo-filename">{{ photo.filename }}</p>
+                                {% if photo.date_taken %}
+                                <p class="photo-date">
+                                    <i class="fas fa-calendar"></i>
+                                    {{ photo.date_taken.strftime('%B %d, %Y') }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="photo-meta">
+                    <div class="photo-tags">
+                        {% for tag in photo.tags[:3] %}
+                        <span class="tag-badge" style="--tag-color: {{ tag.color }}">{{ tag.name }}</span>
+                        {% endfor %}
+                        {% if photo.tags.count() > 3 %}
+                        <span class="tag-badge">+{{ photo.tags.count() - 3 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="photo-actions">
+                        <button class="action-btn" title="Add tags" data-action="tag" data-photo-id="{{ photo.id }}">
+                            <i class="fas fa-tag"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-images"></i>
+                <h2>No Photos Found</h2>
+                <p>Start by scanning your photos directory.</p>
+                <a href="{{ url_for('main.scan_page') }}" class="btn btn-primary">
+                    <i class="fas fa-sync"></i>
+                    Scan Photos
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Load More Button -->
+        <div class="load-more-container" id="load-more-container" style="display: none;">
+            <button class="btn btn-primary btn-lg" id="load-more-btn">
+                <i class="fas fa-chevron-down"></i>
+                Load More
+            </button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading-indicator" id="loading-indicator" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading photos...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tag Modal -->
+<div class="modal" id="tag-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add Tags</h2>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="text" class="input" id="tag-input" placeholder="Type tag name...">
+            <div class="tag-suggestions" id="tag-suggestions"></div>
+            <div class="selected-tags" id="selected-tags"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancel-tags">Cancel</button>
+            <button class="btn btn-primary" id="save-tags">Save Tags</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Photo gallery functionality
+    let currentPage = 1;
+    let loading = false;
+    let currentFilters = {};
+
+    // View mode toggle
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const view = this.dataset.view;
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('photo-grid').className = `photo-grid ${view}`;
+        });
+    });
+
+    // Apply filters
+    document.getElementById('apply-filters').addEventListener('click', function () {
+        const tags = Array.from(document.querySelectorAll('#tag-filters input:checked'))
+            .map(cb => cb.value);
+        const dateFrom = document.getElementById('date-from').value;
+        const dateTo = document.getElementById('date-to').value;
+        const format = document.getElementById('format-filter').value;
+        const sortBy = document.getElementById('sort-by').value;
+        const sortOrder = document.getElementById('sort-order').dataset.order;
+
+        currentFilters = {
+            tags: tags.length ? tags : undefined,
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
+            format: format || undefined,
+            sort_by: sortBy,
+            sort_order: sortOrder
+        };
+
+        loadPhotos(1, true);
+    });
+
+    // Reset filters
+    document.getElementById('reset-filters').addEventListener('click', function () {
+        document.querySelectorAll('#tag-filters input').forEach(cb => cb.checked = false);
+        document.getElementById('date-from').value = '';
+        document.getElementById('date-to').value = '';
+        document.getElementById('format-filter').value = '';
+        currentFilters = {};
+        loadPhotos(1, true);
+    });
+
+    // Tag modal
+    let currentPhotoId = null;
+
+    document.querySelectorAll('[data-action="tag"]').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            currentPhotoId = this.dataset.photoId;
+            document.getElementById('tag-modal').classList.add('active');
+        });
+    });
+
+    document.querySelector('.modal-close').addEventListener('click', function () {
+        document.getElementById('tag-modal').classList.remove('active');
+    });
+
+    // Close flash messages
+    document.querySelectorAll('.flash-close').forEach(btn => {
+        btn.addEventListener('click', function () {
+            this.parentElement.remove();
+        });
+    });
+</script>
+{% endblock %}

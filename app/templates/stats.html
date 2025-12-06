@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics - Photo Manager{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h1 class="gallery-title" style="margin-bottom: var(--spacing-xl);">Library Statistics</h1>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-xl);">
+        <div
+            style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); text-align: center;">
+            <i class="fas fa-images"
+                style="font-size: 3rem; color: var(--primary); margin-bottom: var(--spacing-md);"></i>
+            <h2 style="font-size: 2.5rem; margin-bottom: var(--spacing-sm);">{{ total_photos }}</h2>
+            <p style="color: var(--text-secondary);">Total Photos</p>
+        </div>
+
+        <div
+            style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); text-align: center;">
+            <i class="fas fa-tags"
+                style="font-size: 3rem; color: var(--secondary); margin-bottom: var(--spacing-md);"></i>
+            <h2 style="font-size: 2.5rem; margin-bottom: var(--spacing-sm);">{{ total_tags }}</h2>
+            <p style="color: var(--text-secondary);">Tags</p>
+        </div>
+
+        {% if stats %}
+        <div
+            style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); text-align: center;">
+            <i class="fas fa-hdd" style="font-size: 3rem; color: var(--accent); margin-bottom: var(--spacing-md);"></i>
+            <h2 style="font-size: 2.5rem; margin-bottom: var(--spacing-sm);">{{ '%.1f'|format(stats.total_size / 1024 /
+                1024 / 1024) }}</h2>
+            <p style="color: var(--text-secondary);">GB Storage</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if format_breakdown %}
+    <div
+        style="background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: var(--spacing-xl); margin-bottom: var(--spacing-xl);">
+        <h2 style="font-size: 1.5rem; margin-bottom: var(--spacing-lg);">Format Breakdown</h2>
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing-md);">
+            {% for format, count in format_breakdown.items() %}
+            <div
+                style="background: var(--bg-tertiary); padding: var(--spacing-md); border-radius: var(--radius-md); text-align: center;">
+                <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ count }}</p>
+                <p style="font-size: 0.875rem; color: var(--text-secondary);">{{ format }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

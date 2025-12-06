@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Timeline - Photo Manager{% endblock %}
+
+{% block content %}
+<div style="max-width: 1400px; margin: 0 auto;">
+    <div class="gallery-header">
+        <h1 class="gallery-title">Timeline</h1>
+        <div class="gallery-controls">
+            <select class="select-input" id="timeline-grouping"
+                onchange="window.location.href='/timeline?group=' + this.value">
+                <option value="day" {% if group_by=='day' %}selected{% endif %}>By Day</option>
+                <option value="month" {% if group_by=='month' %}selected{% endif %}>By Month</option>
+                <option value="year" {% if group_by=='year' %}selected{% endif %}>By Year</option>
+            </select>
+        </div>
+    </div>
+
+    {% for group in timeline_groups %}
+    <div style="margin-bottom: var(--spacing-2xl);">
+        <h2
+            style="font-size: 1.5rem; margin-bottom: var(--spacing-lg); color: var(--text-primary); border-bottom: 2px solid var(--primary); padding-bottom: var(--spacing-sm);">
+            {{ group.label }}
+        </h2>
+
+        <div class="photo-grid grid">
+            {% for photo in group.photos[:20] %}
+            <div class="photo-card">
+                <a href="{{ url_for('main.photo_viewer', photo_id=photo.id) }}" class="photo-link">
+                    <div class="photo-thumbnail">
+                        <img src="/thumbnail/{{ photo.id }}?size=250" alt="{{ photo.filename }}" loading="lazy"
+                            class="photo-img">
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if group.photos|length > 20 %}
+        <p style="text-align: center; margin-top: var(--spacing-md); color: var(--text-secondary);">
+            and {{ group.photos|length - 20 }} more photos...
+        </p>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar-alt"></i>
+        <h2>No Photos in Timeline</h2>
+        <p>Scan your photos directory to get started.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

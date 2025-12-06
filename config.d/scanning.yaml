@@ -1,0 +1,39 @@
+# Photo Scanning Configuration
+
+scanning:
+  # Supported image formats
+  formats:
+    - .jpg
+    - .jpeg
+    - .png
+    - .gif
+    - .bmp
+    - .tiff
+    - .tif
+    - .webp
+    - .heic
+    - .heif
+  
+  # Batch processing
+  batch_size: 100
+  
+  # File hashing
+  hash_algorithm: sha256
+  
+  # Scan behavior
+  recursive: true
+  follow_symlinks: false
+  
+  # Exclude patterns (glob)
+  exclude:
+    - ".*"  # Hidden files/directories
+    - "**/thumbs.db"
+    - "**/.DS_Store"
+    - "**/node_modules/**"
+    - "**/__pycache__/**"
+  
+  # Auto-scan on startup
+  auto_scan_on_startup: false
+  
+  # Background scanning
+  background_scan_interval_minutes: 60  # 0 to disable

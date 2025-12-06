@@ -1,0 +1,27 @@
+# Photo Manager Configuration
+
+# Photos directory - can be overridden by environment variable or CLI argument
+photos_dir: ~/Photos
+
+# Include additional configuration files (Hyprland-style modular config)
+include:
+  - config.d/thumbnails.yaml
+  - config.d/scanning.yaml
+  - config.d/server.yaml
+
+# Database
+database:
+  url: sqlite:///photo_library.db
+
+# Authentication (disabled by default for POC)
+auth:
+  enabled: false
+  # If enabled, set a secure password
+  default_admin_user: admin
+  default_admin_password: null
+
+# Logging
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: photo_manager.log

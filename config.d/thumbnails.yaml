@@ -1,0 +1,30 @@
+# Thumbnail Configuration
+
+thumbnails:
+  # Multiple sizes for responsive design
+  sizes:
+    - 250   # Grid view thumbnails
+    - 1080  # Preview/lightbox thumbnails
+  
+  # JPEG quality (1-100, higher is better but larger file size)
+  quality: 85
+  
+  # Thumbnail storage directory (relative to app root)
+  cache_dir: app/static/thumbnails
+  
+  # Format
+  format: JPEG
+  
+  # WebP support for modern browsers
+  webp_enabled: true
+  webp_quality: 80
+  
+  # Batch processing
+  batch_size: 100
+  
+  # Cache management
+  cleanup:
+    # Remove thumbnails for deleted photos
+    remove_orphaned: true
+    # Days to keep thumbnails for photos no longer in library
+    orphan_retention_days: 7
